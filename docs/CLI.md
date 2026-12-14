@@ -131,12 +131,9 @@ sau douyin upload-video --account <account_name> --file videos/demo.mp4 --title 
 sau douyin upload-note --account <account_name> --images videos/1.png videos/2.png --title "图文标题" --note "图文示例" --tags 图文,测试
 ```
 
-抖音短信验证码补充说明：
+抖音视频使用北京时间。只有指定 `--declaration` 时才选择对应的自主声明。指定封面后如果无法确认，或定时控件回读不一致，将停止发布。上传时请保留浏览器原生的文件解析功能。
 
-- 视频发布过程中如果触发短信二次验证，CLI 会优先读取项目根目录下的 `verify_code.txt`
-- 如果未找到 `verify_code.txt`，并且当前命令是在交互式终端中手动运行，CLI 会直接在终端提示输入验证码
-- 对 agent、自动任务、远程桥接这类场景，仍然可以继续用写入 `verify_code.txt` 的方式喂验证码
-- 验证通过后，程序会自动清理 `verify_code.txt`
+遇到二次验证时由本人在平台完成，不要把验证码写入聊天或文件。发布按钮只点一次。超时后先在创作者中心核对作品，禁止自动重发。普通 `upload-video` 命令仍会直接提交。
 
 ## 快手 CLI 子命令
 
@@ -163,6 +160,8 @@ SAU_XHS_CREATOR_BASE_URL=https://creator.rednote.com sau xiaohongshu login --acc
 ```
 
 ## Bilibili CLI 子命令
+
+B 站的 `--schedule` 按北京时间（UTC+8）解析，与主机时区无关。
 
 ```bash
 sau bilibili login --account <account_name>

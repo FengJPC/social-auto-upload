@@ -1,7 +1,7 @@
 """bilibili 的命令参数与执行逻辑。"""
 from __future__ import annotations
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uploader.bilibili_uploader.runtime import run_biliup_command
 from sau_commands.arguments import (
@@ -12,6 +12,16 @@ from sau_commands.arguments import (
     resolve_account_file,
     schedule_value,
 )
+
+
+BEIJING = timezone(timedelta(hours=8))
+
+
+def bilibili_timestamp(value: datetime) -> int:
+    """The Bilibili CLI accepts Beijing wall time even when the host uses UTC."""
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=BEIJING)
+    return int(value.timestamp())
 
 
 def register(platform_parsers):
@@ -32,7 +42,7 @@ def register(platform_parsers):
     bilibili_upload_video_parser.add_argument("--tid", required=True, type=int, help="Bilibili category id")
     bilibili_upload_video_parser.add_argument("--tags", default="", help="Comma-separated tags, such as tag1,tag2")
     bilibili_upload_video_parser.add_argument("--thumbnail", type=existing_file_path, help="Optional Bilibili cover image path")
-    bilibili_upload_video_parser.add_argument("--schedule", type=schedule_value, help=f"Schedule time in {schedule_help}")
+    bilibili_upload_video_parser.add_argument("--schedule", type=schedule_value, help=f"Beijing time (UTC+8) in {schedule_help}")
 
 
 @dataclass(slots=True)
@@ -101,7 +111,7 @@ async def upload_bilibili_video(request: BilibiliVideoUploadRequest) -> Path:
     if request.thumbnail_file:
         arguments.extend(["--cover", str(request.thumbnail_file)])
     if isinstance(request.publish_date, datetime):
-        arguments.extend(["--dtime", str(int(request.publish_date.timestamp()))])
+        arguments.extend(["--dtime", str(bilibili_timestamp(request.publish_date))])
 
     result = run_biliup_command(arguments)
     if result.returncode != 0:

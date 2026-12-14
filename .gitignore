@@ -195,3 +195,10 @@ videoFile
 
 # 本地个人使用的浏览器自动化开发 Skill，不随开源仓库发布
 /skills/browser-automation-dev/
+
+# Local interactive login material
+/verify_code.txt
+/qrcode.png
+/cookies.json
+/cookie.json
+/logs/
